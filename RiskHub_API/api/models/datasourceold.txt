@@ -1,0 +1,74 @@
+from django.db import models
+from datetime import datetime
+from uuid import uuid
+# Create your models here.
+
+
+class DataSource(models.Model):
+    datasource_id = models.UUIDField(
+        primary_key=True, default=uuid.uuid4, editable=False, db_column="DataSourceId")
+    datasource_name = models.CharField(
+        max_length=255, db_column="DataSourceName")
+    type = models.CharField(max_length=20)
+    connection_details = models.TextField()
+    columns = models.TextField(null=True)
+    filters = models.TextField(null=True)
+    model_name = models.CharField(max_length=255, null=True)
+    created_by = models.CharField(max_length=255)
+    created_on = models.DateTimeField(default=datetime.now)
+    modified_by = models.CharField(max_length=255, null=True, blank=True)
+    modified_on = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = 'datasource'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['datasource_name'], name='unique_datasource_name'),
+            models.CheckConstraint(check=models.Q(type__in=[
+                                   'EXCEL', 'DB', 'API', 'JSON', 'XML', 'CSV']), name="check_valid_ds_types"),
+        ]
+
+    def __str__(self):
+        return self.datasource_name
+
+# class Column(models.Model):
+#     column_id=models.BigAutoField(primary_key=True)
+#     datasource_id = models.ForeignKey(DataSource, on_delete=models.CASCADE, related_name='columns',db_column='datasource_id')
+#     columnname=models.CharField(max_length=255)
+#     display_name=models.CharField(max_length=255)
+#     data_type = models.CharField(max_length=50)
+#     is_primarykey = models.BooleanField()
+#     is_nullable = models.BooleanField(default=True)
+#     default_value = models.CharField(max_length=255, blank=True, null=True)
+#     help_text = models.TextField(blank=True, null=True)
+#     is_visible= models.BooleanField(default=True)
+#     created_by=models.CharField(max_length=255)
+#     created_on=models.DateTimeField(default=datetime.now)
+#     modified_by = models.CharField(max_length=255,null=True,blank=True)
+#     modified_on= models.DateTimeField(null=True,blank=True)
+#
+#     class Meta:
+#         db_table='datasource_column'
+#         constraints = [
+#             models.UniqueConstraint(fields=['datasource_id','columnname'], name='unique_datasource_column')
+#         ]
+#
+#     def __str__(self):
+#         return f"{self.datasource_id} - {self.columnname}"
+
+# class Column(models.Model):
+#     data_source = models.ForeignKey(DataSource, related_name="columns", on_delete=models.CASCADE)
+#     name = models.CharField(max_length=255)
+#
+# class Filter(models.Model):
+#     filter_id=models.BigAutoField(primary_key=True)
+#     datasource_id = models.ForeignKey(DataSource, related_name="filters", on_delete=models.CASCADE,db_column='datasource_id')
+#     key = models.CharField(max_length=255)
+#     value = models.CharField(max_length=255)
+#     created_by = models.CharField(max_length=255)
+#     created_on = models.DateTimeField(default=datetime.now)
+#     modified_by = models.CharField(max_length=255, null=True, blank=True)
+#     modified_on = models.DateTimeField(null=True, blank=True)
+#
+#     class Meta:
+#         db_table = 'datasource_filter'

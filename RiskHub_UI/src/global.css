@@ -1,0 +1,308 @@
+
+ 
+.MuiTooltip-tooltip {
+  z-index: 1500; 
+}
+ 
+.ag-header {
+  height: '5px !important';
+}
+
+.ag-header-row {
+  background-color: var(--header-bg-color, #000000); 
+}
+.ag-header-cell-text{
+  color: var(--header-text-color, #ffffff);
+  
+  font-size: 0.85rem;
+}
+/* .ag-icon-filter::before {
+  color: var(--header-icon-color, #ffffff)
+}
+.ag-icon-filter::after {
+  color: var(--header-icon-color, #ffffff)
+} */
+.ag-header-cell.ag-header-cell-moving {
+  color: blue !important; 
+}
+ 
+.ag-details-row{
+  padding: 0px 0px 5px 45px !important;
+}
+.ag-paging-panel{
+  height:30px !important
+}
+
+.ag-row{
+  
+  font-size: 0.80rem;
+}
+.ag-row:nth-child(odd) {
+  background-color: var(--odd-row-bg-color,#000000); 
+}
+.ag-row:hover {
+  background-color: var(--row-hover-color, rgba(255,237,194,0.7)) !important; 
+}
+
+.ag-row-selected::before{
+  background-color:  var(--row-selected-color, rgba(255,237,194,0.7)) !important;
+}
+
+
+/* .theme-light {
+  --header-bg-color: #ffffff;
+  --header-text-color: #000000;
+  --header-icon-color: #000000;
+  --odd-row-bg-color: #ffffff;
+  --row-hover-color: #f5f7fb;
+  --row-selected-color: #d9e1ef;
+}
+
+ 
+.theme-dark {
+  --header-bg-color: #000000;
+  --header-text-color: #ffffff;
+  --header-icon-color: #000000;
+  --odd-row-bg-color: #2a3a4c;
+  --row-hover-color:rgb(235,235,235);
+  --row-selected-color: #d6d6d6
+}
+ 
+.theme-blue {
+  --header-bg-color: #3d5a8c;
+  --header-text-color: #ffffff;
+  --header-icon-color: #ffffff;
+  --odd-row-bg-color: #f4f7fa;
+  --row-hover-color: #f5f7fb;
+  --row-selected-color: #d9e1ef;
+}
+ 
+.theme-green {
+  --header-bg-color: #cbdbad;
+  --header-text-color: #000000;
+  --header-icon-color: #000000;
+  --odd-row-bg-color: #f6f9f1;
+  --row-hover-color: rgba(255,237,194,0.7) ;
+  --row-selected-color :  rgba(255,237,194,0.7);
+}
+  */
+/*
+  This CSS file defines your custom themes for AG Grid.
+  It works by overriding the default CSS variables of `ag-theme-balham`.
+*/
+.ag-filter-active .ag-icon-filter {
+  position: relative; /* Needed for positioning the dot */
+  z-index:1;
+}
+
+/* This creates the dot next to the active filter icon */
+.ag-filter-active .ag-icon-filter::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  right: -6px; /* Position the dot to the right of the icon */
+  left:12px;
+  width: 6px;  /* Size of the dot */
+  height: 6px; /* Size of the dot */
+  background-color: var(--ag-balham-active-color); /* Use the theme's active color */
+  border-radius: 50%; /* Make it a circle */
+  z-index:2;
+}
+/* ==========================================================================
+   Light Theme
+   ========================================================================== */
+.theme-light {
+  --header-bg-color: #ffffff;
+  --header-text-color: #000000;
+  --header-icon-color: #000000;
+  --odd-row-bg-color: #ffffff;
+  --even-row-bg-color: #f7f7f7; /* Added for better contrast */
+  --row-hover-color: #f5f7fb;
+  --row-selected-color: #d9e1ef;
+}
+
+.ag-theme-balham.theme-light {
+  --ag-header-background-color: var(--header-bg-color);
+  --ag-header-foreground-color: var(--header-text-color);
+  --ag-icon-color: var(--header-icon-color);
+  --ag-balham-active-color: #1976d2; /* Default blue for active filter */
+  --ag-odd-row-background-color: var(--odd-row-bg-color);
+  --ag-background-color: var(--even-row-bg-color);
+  --ag-row-hover-color: var(--row-hover-color);
+  --ag-selected-row-background-color: var(--row-selected-color);
+}
+
+/* ==========================================================================
+   Dark Theme
+   ========================================================================== */
+.theme-dark {
+  --header-bg-color: #000000;
+  --header-text-color: #ffffff;
+  --header-icon-color: #ffffff;
+  --odd-row-bg-color: #2a3a4c;
+  --even-row-bg-color: #212e3c; /* Added for better contrast */
+  --row-hover-color: #3b4d63;
+  --row-selected-color: #4c6482;
+}
+
+.ag-theme-balham-dark.theme-dark, /* Use with ag-theme-balham-dark */
+.ag-theme-balham.theme-dark {
+  --ag-header-background-color: var(--header-bg-color);
+  --ag-header-foreground-color: var(--header-text-color);
+  --ag-icon-color: var(--header-icon-color);
+  --ag-balham-active-color: #64b5f6; /* A light blue for active filter on dark */
+  --ag-odd-row-background-color: var(--odd-row-bg-color);
+  --ag-background-color: var(--even-row-bg-color);
+  --ag-row-hover-color: var(--row-hover-color);
+  --ag-selected-row-background-color: var(--row-selected-color);
+}
+
+
+/* ==========================================================================
+   Blue Theme
+   ========================================================================== */
+.theme-blue {
+  --header-bg-color: #3d5a8c;
+  --header-text-color: #ffffff;
+  --header-icon-color: #ffffff;
+  --odd-row-bg-color: #f4f7fa;
+  --even-row-bg-color: #e8ecf1; /* Added for better contrast */
+  --row-hover-color: #d9e2ef;
+  --row-selected-color: #b0c0d9;
+}
+
+.ag-theme-balham.theme-blue {
+  --ag-header-background-color: var(--header-bg-color);
+  --ag-header-foreground-color: var(--header-text-color);
+  --ag-icon-color: var(--header-icon-color);
+   --ag-balham-active-color: #A8D5FF; /* Active filter uses icon color */
+  --ag-odd-row-background-color: var(--odd-row-bg-color);
+  --ag-background-color: var(--even-row-bg-color);
+  --ag-row-hover-color: var(--row-hover-color);
+  --ag-selected-row-background-color: var(--row-selected-color);
+}
+
+/* ==========================================================================
+   Green Theme
+   ========================================================================== */
+.theme-green {
+  --header-bg-color: #cbdbad;
+  --header-text-color: #000000;
+  --header-icon-color: #000000;
+  --odd-row-bg-color: #f6f9f1;
+  --even-row-bg-color: #eef3e6; /* Added for better contrast */
+  --row-hover-color: #e0e8c8;
+  --row-selected-color: #d5dfb8;
+}
+
+.ag-theme-balham.theme-green {
+  --ag-header-background-color: var(--header-bg-color);
+  --ag-header-foreground-color: var(--header-text-color);
+  --ag-icon-color: var(--header-icon-color);
+   --ag-balham-active-color: #4CAF50; 
+  --ag-odd-row-background-color: var(--odd-row-bg-color);
+  --ag-background-color: var(--even-row-bg-color);
+  --ag-row-hover-color: var(--row-hover-color);
+  --ag-selected-row-background-color: var(--row-selected-color);
+}
+  .responsive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); 
+  grid-auto-rows: auto; 
+  gap: 10px;
+  padding: 10px;
+  
+  
+}
+ 
+.grid-item {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #f4f4f4;
+  border: 1px solid #ccc;
+  text-align: center;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+ 
+.layout {
+  position: relative;
+  background: #f0f0f0;
+  border: 1px solid #ccc;
+  min-height: 200px; 
+}
+ 
+.grid-stack-item-content {
+  background: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 10px;
+  overflow: auto; 
+}
+ 
+
+.widget-content {
+  font-size: 14px;
+  color: #333;
+  line-height: 1.5;
+}
+ 
+.chartFullscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: white;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+.chartNormalScreen{
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+
+
+        /* This CSS creates a smaller corner ribbon on the LEFT side */
+        .new-cell-ribbon::before {
+            content: 'NEW';
+            position: absolute;
+              z-index: 10;
+            /* --- POSITIONING for LEFT corner --- */
+            top: 1px;      /* Adjust vertical position */
+            left: -27px;     /* Adjust horizontal position */
+            
+            /* --- SIZE ADJUSTMENTS --- */
+            width: 70px;     /* Make the ribbon narrower */
+            padding: 1px 0;  /* Reduce vertical padding */
+            font-size: 7px;  /* Make the font smaller */
+
+            background-color: #3b82f6;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+            
+            transform: rotate(-45deg); /* Rotate for the left corner */
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+             line-height: 2;
+        }
+
+        .custom-label-typography {
+  font-size: 0.875rem; /* Equivalent to Tailwind's 'text-sm' */
+  font-weight: 500;    /* Equivalent to 'font-medium' */
+  margin-bottom: 0.5rem; /* Equivalent to 'mb-2' */
+  display: block;
+  /* Using a common color for labels, you can change this to match your theme */
+  color: #333;
+}
+
+/* Optional: Add a dark mode version if needed */
+.dark-theme .custom-label-typography {
+  color: #eee;
+}

@@ -1,0 +1,66 @@
+from rest_framework import viewsets, status
+from rest_framework.response import Response
+from ..serializers import UserSerializer, DataSourceSerializer  # ,ColumnSerializer
+# from ..models import User,DataSource #,Column
+from rest_framework.exceptions import ValidationError
+from django.db import DatabaseError
+import logging
+from rest_framework.permissions import IsAuthenticated
+
+# Initialize Logger
+logger = logging.getLogger(__name__)
+
+
+# Create your views here.
+class UserViewSet(viewsets.ModelViewSet):
+    queryset = User.objects.all()
+    serializer_class = UserSerializer
+    # permission_classes = [IsAuthenticated]
+
+    def list(self, request, *args, **kwargs):
+        try:
+            # Log the request
+            logger.info('Fetching user list from database.')
+            logger.info(f"Received request from user: {request.user}")
+            logger.info(
+                f"Authorization Header: {request.headers.get('Authorization')}")
+
+            # Get the data from the base list method
+            response_data = super().list(request, *args, **kwargs)
+
+            # Fetch metadata from DatasourceColumn
+            metadata = []
+            ds_queryset = []  # DataSource.objects.filter(
+            # datasource_name = 'User').first()
+            # ds_data = DataSourceSerializer(ds_queryset).data
+             #   print(ds_data)
+            # metadata = ds_data.get("columns")
+
+                # if ds_queryset:
+                #     col_queryset =Column.objects.filter(datasource_id=ds_queryset)
+                #     metadata=ColumnSerializer(col_queryset,many=True).data
+
+                # Modify the response to match the required structure
+                # return Response({
+                #     'success': True,
+                #     'error':'',
+                #     'data': response_data.data,  # The actual data from the queryset
+                #     'metadata': metadata
+                # })
+                return Response(response_data.data)
+            except DatabaseError as db_err:
+                logger.error(
+              f"Database error in list(): {db_err}", exc_info=True)
+               return Response({
+                    'success': False,
+                    'error': 'Database error occurred.',
+                     'metadata': []
+                    }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+                            except Exception as e:
+               logger.error(
+               f"Unexpected error in list(): {e}", exc_info = True)
+                return Response({
+                     'success': False,
+                      'error': 'An unexpected error occurred.',
+                     'metadata': []
+                     }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

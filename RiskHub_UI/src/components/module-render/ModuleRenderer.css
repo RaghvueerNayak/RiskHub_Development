@@ -1,0 +1,69 @@
+.module-renderer {
+    height: 100%;
+    width: 100%;
+    padding: 2px;
+}
+
+.split-containerVH {
+    display: flex;
+}
+
+.split-containerVH.horizontal {
+    flex-direction: row;
+}
+
+.split-containerVH.vertical {
+    flex-direction: column;
+}
+
+
+/* General Gutter Styling */
+.gutter {
+background-color: #ccc;
+transition: background-color 0.2s;
+position: relative;
+z-index: 10;
+flex-shrink: 0;
+/* Prevents it from shrinking */
+display: flex;
+justify-content: center;
+align-items: center;
+}
+
+/* Horizontal Gutter with Correct Dotted Line */
+.split-containerVH.horizontal>.gutter {
+width: 4px;
+/* cursor: col-resize; */
+min-width: 4px;
+}
+
+.split-containerVH.horizontal>.gutter::before {
+content: "";
+width: 2px;
+height: 24px;}
+/* background: repeating-linear-gradient(to bottom,
+    /* Vertical dots for horizontal gutter */
+    /*#666,
+    #666 2px,
+    transparent 2px,
+    transparent 4px); 
+}*/
+
+/* Vertical Gutter with Correct Dotted Line */
+.split-containerVH.vertical>.gutter {
+height: 4px;
+/* cursor: row-resize; */
+min-height: 4px;
+}
+
+.split-containerVH.vertical>.gutter::before {
+content: "";
+height: 2px;
+width: 24px;
+/* background: repeating-linear-gradient(to right,
+    /* Horizontal dots for vertical gutter */
+    /*#666,
+    #666 2px,
+    transparent 2px,
+    transparent 4px); */
+}

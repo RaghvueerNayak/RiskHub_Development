@@ -1,0 +1,127 @@
+.layout-designer {
+  height: 100%;
+  width: 100%;
+  padding: 2px;
+}
+ 
+.split-container {
+  display: flex;
+}
+ 
+.split-container.horizontal {
+  flex-direction: row;
+   /* min-width:fit-content;
+   min-height: fit-content; */
+}
+ 
+.split-container.vertical {
+  flex-direction: column;
+  /* min-width:fit-content;
+  min-height: fit-content; */
+}
+ 
+.pane-content {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  border: 1px solid #ccc;
+}
+ 
+button {
+  margin: 5px;
+}
+ 
+/* General Gutter Styling */
+.gutter {
+  background-color: #ccc;
+  transition: background-color 0.2s;
+  position: relative;
+  z-index: 10;
+  flex-shrink: 0;
+  /* Prevents it from shrinking */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+ 
+/* Horizontal Gutter with Correct Dotted Line */
+.split-container.horizontal>.gutter {
+  width: 4px;
+  cursor: col-resize;
+  min-width: 4px;
+}
+ 
+.split-container.horizontal>.gutter::before {
+  content: "";
+  width: 2px;
+  height: 24px;
+  background: repeating-linear-gradient(to bottom,
+      /* Vertical dots for horizontal gutter */
+      #666,
+      #666 2px,
+      transparent 2px,
+      transparent 4px);
+}
+ 
+/* Vertical Gutter with Correct Dotted Line */
+.split-container.vertical>.gutter {
+  height: 4px;
+  cursor: row-resize;
+  min-height: 4px;
+}
+ 
+.split-container.vertical>.gutter::before {
+  content: "";
+  height: 2px;
+  width: 24px;
+  background: repeating-linear-gradient(to right,
+      /* Horizontal dots for vertical gutter */
+      #666,
+      #666 2px,
+      transparent 2px,
+      transparent 4px);
+}
+ 
+.pane-content button {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  padding: 5px 10px;
+  font-size: 11px;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+  height: 22px;
+  min-width: 50px;
+  width: 55px;
+}
+ 
+.pane-content button:nth-child(2) {
+  right: 65px;
+  /* Adjust second button's position */
+}
+ 
+.pane-content button:nth-child(3) {
+  right: 125px;
+  /* Adjust second button's position */
+}
+ 
+.pane-content button:nth-child(4) {
+  right: 185px;
+  /* Adjust second button's position */
+}
+ 
+/* .pane-content button:hover {
+  background-color: #0056b3;
+} */
+ 
+.layout-button-container button {
+  height: 25px;
+  width: 100px;
+  font-size: 11px;
+  border-radius: 4px;
+  margin: 5px;
+}

@@ -1,0 +1,121 @@
+import logging
+from rest_framework import serializers
+from django.utils.timezone import now
+from ..models import DataSource  #, Column, Filter
+
+# Configure logging
+logger = logging.getLogger(__name__)
+
+class ColumnSerializer(serializers.Serializer):
+    ColumnName = serializers.CharField(max_length=255)
+    DisplayName = serializers.CharField(max_length=255)
+    DataType = serializers.ChoiceField(choices=["int", "string", "date", "decimal"])
+    IsVisible = serializers.BooleanField()
+    IsPrimaryKey=serializers.BooleanField(default=False)
+    IsNullable=serializers.BooleanField(default=True)
+    HelpText=serializers.CharField(max_length=500,allow_null=True)
+    DefaultValue=serializers.CharField(max_length=255,allow_null=True)
+
+class ColumnListSerializer(serializers.Serializer):
+    columns = ColumnSerializer(many=True)
+
+    def validate_columns(self, value):
+        """Custom validation to check unique ColumnName."""
+        column_names = [col["ColumnName"] for col in value]
+        if len(column_names) != len(set(column_names)):
+            raise serializers.ValidationError("Duplicate ColumnName found.")
+        return value
+
+class FilterSerializer(serializers.Serializer):
+    Key = serializers.CharField(max_length=255)
+    Value = serializers.CharField(max_length=255)
+
+# class ColumnSerializer(serializers.ModelSerializer):
+#     column_id = serializers.IntegerField(required=False)
+#
+#     class Meta:
+#         model = Column
+#         fields = '__all__'
+#         read_only_fields = ['datasource_id', 'created_on', 'modified_on']
+#
+#
+# class FilterSerializer(serializers.ModelSerializer):
+#     filter_id = serializers.IntegerField(required=False)
+#
+#     class Meta:
+#         model = Filter
+#         fields = '__all__'
+#         read_only_fields = ['datasource_id', 'created_on', 'modified_on']
+
+
+class DataSourceSerializer(serializers.ModelSerializer):
+    # columns = ColumnSerializer(many=True, required=False)  # Include nested columns
+    # filters = FilterSerializer(many=True, required=False)  # Include nested filters
+    nested_datasources = serializers.SerializerMethodField()
+
+    class Meta:
+        model = DataSource
+        fields = '__all__'
+        read_only_fields = ['created_on', 'modified_on']
+
+    def get_nested_datasources(self, obj):
+        return DataSourceSerializer(obj.nested_datasources.all(), many=True).data
+
+    def create(self, validated_data):
+        # columns_data = validated_data.pop('columns', [])
+        # filters_data = validated_data.pop("filters", [])
+        validated_data['created_on'] = now()
+
+        datasource = DataSource.objects.create(**validated_data)
+
+        # if columns_data:
+        #     for col in columns_data:
+        #         col['datasource_id'] = datasource
+        #         col['created_on'] = now()
+        #     Column.objects.bulk_create([Column(**col) for col in columns_data])
+        #
+        # if filters_data:
+        #     for fil in filters_data:
+        #         fil['datasource_id'] = datasource
+        #         fil['created_on'] = now()
+        #     Filter.objects.bulk_create([Filter(**fil) for fil in filters_data])
+
+        return datasource
+
+    def update(self, instance, validated_data):
+        # columns_data = validated_data.pop('columns', [])
+        # filters_data = validated_data.pop("filters", [])
+
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.modified_on = now()
+        instance.save()
+
+        # self._update_related_objects(instance, Column, columns_data, "column_id")
+        # self._update_related_objects(instance, Filter, filters_data, "filter_id")
+
+        return instance
+
+    def _update_related_objects(self, instance, model, data_list, pk_field):
+        existing_objects = {getattr(obj, pk_field): obj for obj in model.objects.filter(datasource_id=instance)}
+
+        new_objects = []
+        for data in data_list:
+            obj_id = data.get(pk_field)
+
+            if obj_id and obj_id in existing_objects:
+                obj = existing_objects.pop(obj_id)
+                for key, value in data.items():
+                    setattr(obj, key, value)
+                obj.modified_on = now()
+                obj.save()
+            else:
+                data['datasource_id'] = instance
+                data['created_on'] = now()
+                new_objects.append(model(**data))
+
+        if new_objects:
+            model.objects.bulk_create(new_objects)
+
+        # Delete removed objects
+        model.objects.filter(datasource_id=instance, **{f"{pk_field}__in": existing_objects.keys()}).delete()

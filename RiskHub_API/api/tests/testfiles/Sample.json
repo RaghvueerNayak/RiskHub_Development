@@ -1,0 +1,35 @@
+[
+    {
+        "employeeId": "1001",
+        "firstName": "John",
+        "lastName": "Doe",
+        "department": "Engineering",
+        "isActive": true,
+        "location": {
+            "city": "Mumbai",
+            "zip": "400001"
+        }
+    },
+    {
+        "employeeId": "1002",
+        "firstName": "Jane",
+        "lastName": "Smith",
+        "department": "Marketing",
+        "isActive": true,
+        "location": {
+            "city": "Delhi",
+            "zip": "400001"
+        }
+    },
+    {
+        "employeeId": "1003",
+        "firstName": "Peter",
+        "lastName": "Jones",
+        "department": "Engineering",
+        "isActive": false,
+        "location": {
+            "city": "Amritsar",
+            "zip": "400001"
+        }
+    }
+]

@@ -1,0 +1,102 @@
+
+from rest_framework.decorators import action
+from django.db import transaction
+import logging
+from rest_framework import viewsets
+from rest_framework.response import Response
+from rest_framework import status
+from ..models import DataSource
+from ..serializers import DataSourceSerializer
+from django.core.exceptions import ObjectDoesNotExist, ValidationError
+import json
+import pandas as pd
+
+# Configure logging
+logger = logging.getLogger(__name__)
+
+class DataSourceViewSet(viewsets.ModelViewSet):
+    queryset = DataSource.objects.all()
+    serializer_class = DataSourceSerializer
+
+    def get_queryset(self):
+        parent_id = self.request.query_params.get("parent_id", None)
+        if parent_id:
+            return self.queryset.filter(parent_id=parent_id)
+        return self.queryset.filter(parent_id=None)  # Fetch top-level nodes
+
+    def create(self, request, *args, **kwargs):
+        with transaction.atomic():
+            try:
+                serializer = self.get_serializer(data=request.data)
+                serializer.is_valid(raise_exception=True)
+                self.perform_create(serializer)
+                logger.info("DataSource created successfully.")
+                return Response(serializer.data, status=status.HTTP_201_CREATED)
+            except Exception as e:
+                logger.error(f"Error creating DataSource: {e}")
+                return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    def update(self, request, *args, **kwargs):
+        instance = self.get_object()
+        with transaction.atomic():
+            try:
+                serializer = self.get_serializer(instance, data=request.data, partial=True)
+                serializer.is_valid(raise_exception=True)
+                self.perform_update(serializer)
+                logger.info("App DataSource updated successfully.")
+                return Response(serializer.data, status=status.HTTP_200_OK)
+            except Exception as e:
+                logger.error(f"Error updating DataSource: {e}")
+                return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        with transaction.atomic():
+            try:
+                instance.delete()
+                logger.info("DataSource deleted successfully.")
+                return Response(status=status.HTTP_204_NO_CONTENT)
+            except Exception as e:
+                logger.error(f"Error deleting DataSource: {e}")
+                return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
+    @action(detail=True, methods=['get'], url_path='execute-excel-datasource')
+    def execute_excel_datasource(self, request, pk=None):
+        try:
+            # Fetch the DataSource object
+            ds = DataSource.objects.get(datasource_id=pk)
+
+            # Check the type is EXCEL
+            if ds.type.upper() != 'EXCEL':
+                raise ValidationError(f"Datasource ID {pk} is not of type 'EXCEL'.")
+
+            # Parse the connection details (assuming it's a JSON string containing 'filepath')
+            #print(f'ds.connection_details {ds.connection_details}')
+            #connection_info = json.loads(ds.connection_details)
+            excel_path = ds.connection_details #connection_info.get("filepath")
+
+            if not excel_path:
+                raise ValueError("Excel file path not found in connection_details.")
+
+            # Read Excel file using pandas
+            df = pd.read_excel(excel_path, engine='openpyxl')
+
+            # Parse columns JSON
+            column_def = json.loads(ds.columns)
+
+            # Extract column names
+            selected_columns = []
+            for level in column_def:
+                for col in level.get("columns", []):
+                    selected_columns.append(col["columnname"])
+                    
+            # Filter DataFrame based on selected columns
+            df = df[selected_columns]
+
+            # Convert DataFrame to JSON
+            return Response(df.to_dict(orient="records"), status=status.HTTP_200_OK)
+
+        except ObjectDoesNotExist:
+            return Response({"error": f"Datasource with ID {pk} does not exist."}, status=status.HTTP_404_NOT_FOUND)
+        except Exception as e:
+            return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
